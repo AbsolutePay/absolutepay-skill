@@ -72,7 +72,9 @@ ap := absolutepay.New(
 - **Balances:** `ap.balances.list()`.
 - **Payouts (always idempotent):** `ap.payouts.create({ items: [...] }, { idempotencyKey })`.
 - **Other:** `ap.invoices`, `ap.subscriptions`, `ap.giftcards`, `ap.offramp`, `ap.conversions`,
-  `ap.transactions`, `ap.reconciliation`, `ap.deposits`.
+  `ap.transactions`, `ap.reconciliation`, `ap.deposits`. **Every operation's REST endpoint + exact
+  Node/Python/Go call is catalogued in `references/api-reference.md` — consult it for anything beyond
+  the flows above.**
 - **Webhooks:** verify on the RAW body, then act idempotently on `event.id`:
   ```ts
   import { constructEvent } from "absolutepay";
@@ -101,5 +103,6 @@ ap := absolutepay.New(
 - Guides + REST reference: **https://docs.absolutepay.io**
 - Per-symbol SDK refs: Node `https://absolutepay.github.io/absolutepay-js` · Python
   `https://absolutepay.github.io/absolutepay-python` · Go `https://pkg.go.dev/github.com/AbsolutePay/absolutepay-go`
+- **Complete surface — every endpoint mapped to the Node/Python/Go SDK call: `references/api-reference.md`.**
 - Bundled quickstarts: `references/node.md`, `references/python.md`, `references/go.md`,
   `references/webhooks.md`, `references/rest-api.md`.

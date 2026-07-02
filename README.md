@@ -19,18 +19,18 @@ npx skills add AbsolutePay/absolutepay-skill -g                    # global (~/.
 npx skills add AbsolutePay/absolutepay-skill --agent claude-code cursor
 ```
 
-**Fallback — the bundled installer** (also copies the `references/` folder; works offline):
+**Full install (guarantees the `references/` folder) — straight from GitHub, no npm:**
 
 ```bash
-npx github:AbsolutePay/absolutepay-skill            # straight from GitHub, no npm publish needed
-npx absolutepay-skill                               # once published to npm → ~/.claude/skills/absolutepay
-npx absolutepay-skill --project --cursor            # into ./.claude/skills + a Cursor rule
-npx absolutepay-skill --dir ./my-agent/skills       # any custom skills dir
-npx absolutepay-skill --print > absolutepay.md      # just print the SKILL.md
+npx github:AbsolutePay/absolutepay-skill                     # → ~/.claude/skills/absolutepay
+npx github:AbsolutePay/absolutepay-skill --project --cursor  # → ./.claude/skills + a Cursor rule
+npx github:AbsolutePay/absolutepay-skill --dir ./skills      # any custom skills dir
+npx github:AbsolutePay/absolutepay-skill --print > absolutepay.md
 ```
 
-Requires Node ≥ 18. `SKILL.md` is self-contained (all three languages inline), so it works even if a
-manager installs only the `SKILL.md`; the `references/` folder adds deeper per-language code.
+Requires Node ≥ 18. Not published to npm — the registry is GitHub. `SKILL.md` is self-contained (all
+three languages inline), so it's useful even if a manager copies only `SKILL.md`; the `references/`
+folder adds the full per-endpoint API + SDK reference and deeper per-language code.
 
 ## What it installs
 
@@ -38,6 +38,7 @@ manager installs only the `SKILL.md`; the `references/` folder adds deeper per-l
 absolutepay/
 ├── SKILL.md                    # the skill your agent reads
 └── references/
+    ├── api-reference.md        # COMPLETE catalog: every endpoint ↔ Node/Python/Go SDK call
     ├── node.md                 # Node/TypeScript quickstart + core flows
     ├── python.md               # Python quickstart
     ├── go.md                   # Go quickstart
