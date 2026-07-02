@@ -23,14 +23,15 @@ The SDKs sign every request for you and ship typed helpers. Match the app's lang
 | Go | `go get github.com/AbsolutePay/absolutepay-go` | `references/go.md` |
 | Anything else | signed REST API | `references/rest-api.md` |
 
-Read the reference for the chosen language **before writing code** — it has the exact client setup and
-per-flow snippets. Below is the shared mental model.
+If the bundled `references/` files are present, read the one for the chosen language before writing code.
+This SKILL.md is self-contained enough to integrate from on its own — the shared model + per-language
+client setup are below.
 
 ## Step 2 — create the client (server-side only)
 
+**Node / TypeScript**
 ```ts
 import { AbsolutePay } from "absolutepay";
-
 const ap = new AbsolutePay({
   apiKey: process.env.ABSOLUTEPAY_API_KEY!,               // from the dashboard (Developers → Apps)
   signingSecret: process.env.ABSOLUTEPAY_SIGNING_SECRET,  // shown once when you create/rotate the key
@@ -38,9 +39,31 @@ const ap = new AbsolutePay({
 });
 ```
 
+**Python**
+```python
+import os
+from absolutepay import AbsolutePay
+ap = AbsolutePay(
+    api_key=os.environ["ABSOLUTEPAY_API_KEY"],
+    signing_secret=os.environ.get("ABSOLUTEPAY_SIGNING_SECRET"),
+    sandbox=os.environ.get("ENV") != "production",
+)
+```
+
+**Go** (every method takes `ctx` first, returns `(value, error)`)
+```go
+ap := absolutepay.New(
+    os.Getenv("ABSOLUTEPAY_API_KEY"),
+    absolutepay.WithSigningSecret(os.Getenv("ABSOLUTEPAY_SIGNING_SECRET")),
+    absolutepay.WithSandbox(os.Getenv("ENV") != "production"),
+)
+```
+
 - **Keys:** sign up at the AbsolutePay dashboard, create an app under **Developers → Apps**, grant it
   scopes, copy the **API key** and the **signing secret**. Sandbox keys start `ap_test_`, live `ap_live_`.
 - The **API key must never reach a browser or mobile client.** All calls go through the app's backend.
+- No SDK for the language? Sign requests yourself — the scheme is in `references/rest-api.md` (canonical
+  `METHOD\npath\nts\nnonce\nsha256(body)`, HMAC-SHA512, sent as `X-AbsolutePay-Timestamp/Nonce/Signature`).
 
 ## Step 3 — the core flows (full code in `references/`)
 
@@ -50,7 +73,16 @@ const ap = new AbsolutePay({
 - **Payouts (always idempotent):** `ap.payouts.create({ items: [...] }, { idempotencyKey })`.
 - **Other:** `ap.invoices`, `ap.subscriptions`, `ap.giftcards`, `ap.offramp`, `ap.conversions`,
   `ap.transactions`, `ap.reconciliation`, `ap.deposits`.
-- **Webhooks:** verify with `constructEvent(rawBody, headers, secret)` — see `references/webhooks.md`.
+- **Webhooks:** verify on the RAW body, then act idempotently on `event.id`:
+  ```ts
+  import { constructEvent } from "absolutepay";
+  // Express: use express.raw({type:"application/json"}), NOT express.json()
+  const event = constructEvent(rawBody, req.headers, process.env.ABSOLUTEPAY_SIGNING_SECRET!);
+  if (event.type === "payment.succeeded") { /* fulfil event.data.orderRef */ }
+  ```
+  Python: `construct_event(raw_body, headers, secret)`; Go: `absolutepay.ConstructEvent(raw, r.Header, secret)`.
+  Events: `payment.succeeded` · `payment.failed` · `charge.refunded` · `payout.settled|partial|failed`.
+  Full handlers + the raw-HMAC scheme (if no SDK): `references/webhooks.md`.
 
 ## Rules that matter (do not skip)
 

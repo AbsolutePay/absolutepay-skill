@@ -13,7 +13,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SKILL_SRC = resolve(HERE, "..", "skill");
+const SKILL_SRC = resolve(HERE, "..", "skills", "absolutepay");
 const args = process.argv.slice(2);
 const has = (f) => args.includes(f);
 const val = (f) => (args.includes(f) ? args[args.indexOf(f) + 1] : undefined);

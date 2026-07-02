@@ -10,22 +10,27 @@ keys, request signing, webhook verification, idempotent payouts, decimal-string 
 
 ## Install
 
+**Recommended — the standard [`skills`](https://github.com/vercel-labs/skills) CLI** (GitHub is the
+registry; auto-detects Claude Code / Cursor / etc.):
+
 ```bash
-# Personal (Claude Code): ~/.claude/skills/absolutepay
-npx absolutepay-skill
-
-# Into a repo (committable): ./.claude/skills/absolutepay
-npx absolutepay-skill --project
-
-# Also emit a Cursor rule (.cursor/rules/absolutepay.mdc)
-npx absolutepay-skill --project --cursor
-
-# Any other agent — install to a custom dir, or pipe the skill:
-npx absolutepay-skill --dir ./my-agent/skills
-npx absolutepay-skill --print > absolutepay-skill.md
+npx skills add AbsolutePay/absolutepay-skill                       # into the detected agent(s)
+npx skills add AbsolutePay/absolutepay-skill -g                    # global (~/.claude/skills)
+npx skills add AbsolutePay/absolutepay-skill --agent claude-code cursor
 ```
 
-Requires Node ≥ 18. No global install needed — `npx` runs it.
+**Fallback — the bundled installer** (also copies the `references/` folder; works offline):
+
+```bash
+npx github:AbsolutePay/absolutepay-skill            # straight from GitHub, no npm publish needed
+npx absolutepay-skill                               # once published to npm → ~/.claude/skills/absolutepay
+npx absolutepay-skill --project --cursor            # into ./.claude/skills + a Cursor rule
+npx absolutepay-skill --dir ./my-agent/skills       # any custom skills dir
+npx absolutepay-skill --print > absolutepay.md      # just print the SKILL.md
+```
+
+Requires Node ≥ 18. `SKILL.md` is self-contained (all three languages inline), so it works even if a
+manager installs only the `SKILL.md`; the `references/` folder adds deeper per-language code.
 
 ## What it installs
 
