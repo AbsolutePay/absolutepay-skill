@@ -1,0 +1,34 @@
+{
+  "name": "absolutepay-skill",
+  "version": "0.1.0",
+  "description": "Installable agent skill — teach your AI coding agent to integrate AbsolutePay (crypto payments) via the official SDKs or the signed REST API.",
+  "type": "module",
+  "bin": {
+    "absolutepay-skill": "bin/install.mjs"
+  },
+  "files": [
+    "bin",
+    "skill",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "absolutepay",
+    "agent-skill",
+    "claude-code",
+    "cursor",
+    "crypto-payments",
+    "sdk",
+    "skill",
+    "ai-agent"
+  ],
+  "license": "MIT",
+  "homepage": "https://docs.absolutepay.io",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AbsolutePay/absolutepay-skill"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
