@@ -1,9 +1,9 @@
 ---
 name: absolutepay
 description: >-
-  Integrate AbsolutePay (crypto payments) into an app — accept crypto checkout, send payouts,
-  run subscriptions / invoices / gift cards / off-ramp / conversions, and verify webhooks. Use the
-  official SDKs (Node, Python, Go) or the signed REST API. Trigger when the user wants to add
+  Integrate AbsolutePay (crypto payments) into an app — accept crypto checkouts / invoices, send
+  payouts, run subscriptions / deposits / gift cards / off-ramp / conversions, and verify webhooks. Use
+  the official SDKs (Node, Python, Go) or the signed REST API. Trigger when the user wants to add
   AbsolutePay, accept crypto payments, wire payouts, or handle AbsolutePay webhooks.
 ---
 
@@ -18,9 +18,9 @@ The SDKs sign every request for you and ship typed helpers. Match the app's lang
 
 | Language | Install | Reference |
 | --- | --- | --- |
-| Node / TypeScript | `npm install absolutepay` | `references/node.md` |
-| Python | `pip install absolutepay` | `references/python.md` |
-| Go | `go get github.com/AbsolutePay/absolutepay-go` | `references/go.md` |
+| Node / TypeScript | `npm install absolutepay` (0.6.0+) | `references/node.md` |
+| Python | `pip install absolutepay` (0.5.0+) | `references/python.md` |
+| Go | `go get github.com/AbsolutePay/absolutepay-go@v0.5.0` | `references/go.md` |
 | Anything else | signed REST API | `references/rest-api.md` |
 
 If the bundled `references/` files are present, read the one for the chosen language before writing code.
@@ -50,13 +50,14 @@ ap = AbsolutePay(
 )
 ```
 
-**Go** (every method takes `ctx` first, returns `(value, error)`)
+**Go** (`New` returns `(client, error)`; every method takes `ctx` first, returns `(value, error)`)
 ```go
-ap := absolutepay.New(
+ap, err := absolutepay.New(
     os.Getenv("ABSOLUTEPAY_API_KEY"),
     absolutepay.WithSigningSecret(os.Getenv("ABSOLUTEPAY_SIGNING_SECRET")),
     absolutepay.WithSandbox(os.Getenv("ENV") != "production"),
 )
+if err != nil { /* handle */ }
 ```
 
 - **Keys:** sign up at the AbsolutePay dashboard, create an app under **Developers → Apps**, grant it
@@ -67,14 +68,18 @@ ap := absolutepay.New(
 
 ## Step 3 — the core flows (full code in `references/`)
 
-- **Accept a payment (hosted checkout):** `ap.payments.createCheckout({...})` → redirect the customer to
-  the returned checkout URL. Confirm completion via webhook + a status poll.
-- **Balances:** `ap.balances.list()`.
+- **Accept a payment (hosted checkout):** `ap.checkouts.create({ reference, amount: { amount, currency }, redirectUrl })`
+  → redirect the customer to the returned `checkoutUrl`. Confirm completion via the `payment.succeeded`
+  webhook and/or `ap.checkouts.get(token)`. (`ap.invoices.*` mirrors this but mints a deposit address
+  up front — `chain` is required.)
+- **Balances:** `ap.balances.list()` → `{ items }`.
 - **Payouts (always idempotent):** `ap.payouts.create({ items: [...] }, { idempotencyKey })`.
-- **Other:** `ap.invoices`, `ap.subscriptions`, `ap.giftcards`, `ap.offramp`, `ap.conversions`,
-  `ap.transactions`, `ap.reconciliation`, `ap.deposits`. **Every operation's REST endpoint + exact
-  Node/Python/Go call is catalogued in `references/api-reference.md` — consult it for anything beyond
-  the flows above.**
+- **Other:** `ap.checkouts`, `ap.invoices`, `ap.deposits`, `ap.refunds`, `ap.conversions`,
+  `ap.subscriptions` (plans are nested: `ap.subscriptions.plans.*`), `ap.giftcards`, `ap.offramp`,
+  `ap.reconciliation`, `ap.fees`. **Every operation's REST endpoint + exact Node/Python/Go call is
+  catalogued in `references/api-reference.md` — consult it for anything beyond the flows above.**
+- **Lists** return `{ items, nextCursor }` and take `{ limit, before, order }`; page by echoing
+  `nextCursor` back as `before`.
 - **Webhooks:** verify on the RAW body, then act idempotently on `event.id`:
   ```ts
   import { constructEvent } from "absolutepay";
@@ -95,8 +100,9 @@ ap := absolutepay.New(
 4. **Amounts are decimal strings** (`"10.50"`), positive, ≤ 6 fraction digits — never floats.
 5. **Crypto is irreversible** — no card-style chargebacks; a refund is a new outbound transaction.
 6. **Webhooks + polling** — treat webhooks as the fast path; also poll order/payout status as a fallback.
-7. **Errors** — the SDKs throw a typed error (`AbsolutePayError` with `.status`, `.code`, `.isAuth`,
-   `.isRateLimited`); handle auth (401), rate-limit (429), and validation (400) distinctly.
+7. **Errors** — the body is `{ code, title, detail }`; the SDKs throw a typed error (`AbsolutePayError` /
+   `*absolutepay.Error` with `.status`, `.code`, `.detail`, `.isAuth`, `.isRateLimited`). Handle auth (401),
+   rate-limit (429), validation (400), and idempotency conflict (409) distinctly.
 
 ## Docs & references
 

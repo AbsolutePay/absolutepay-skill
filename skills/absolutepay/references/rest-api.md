@@ -51,8 +51,8 @@ function signedHeaders({ apiKey, signingSecret, method, path, body = "" }) {
   };
 }
 
-// Example: create a checkout
-const body = JSON.stringify({ reference: "order-1", amount: "19.99", currency: "USDT" });
+// Example: create a checkout — amount is a { amount, currency } object
+const body = JSON.stringify({ reference: "order-1", amount: { amount: "19.99", currency: "USDT" } });
 const res = await fetch("https://api.absolutepay.io/v1/checkouts", {
   method: "POST",
   headers: signedHeaders({ apiKey, signingSecret, method: "POST", path: "/v1/checkouts", body }),
@@ -64,8 +64,12 @@ const res = await fetch("https://api.absolutepay.io/v1/checkouts", {
 - Success: `2xx` with a JSON body.
 - Errors: a JSON problem object `{ code, title, detail? }` with the matching HTTP status (`400`
   validation, `401` auth, `403` forbidden/scope, `429` rate-limited, `5xx` server). Retry `429`/`5xx`
-  with backoff; never blindly retry a money-moving POST without the same `Idempotency-Key`.
-- Amounts are decimal strings, positive, ≤ 6 fraction digits.
+  with backoff; never blindly retry a money-moving POST without the same `Idempotency-Key`. A `409` is an
+  idempotency conflict / in-progress request.
+- Amounts are decimal strings, positive, ≤ 6 fraction digits — always `{ "amount": "…", "currency": "…" }`.
+- **List endpoints** take `?limit=&before=&order=` (+ filters) and return `{ "items": [...], "nextCursor": "…" }`
+  (`order` = `asc|desc`). Page by sending the previous `nextCursor` back as `before`; a null `nextCursor`
+  is the last page. Refund/conversion/reconciliation lists also carry a `total`.
 
 ## Full REST reference
 Every endpoint, field, and code sample: **https://docs.absolutepay.io** (the `/api` reference).

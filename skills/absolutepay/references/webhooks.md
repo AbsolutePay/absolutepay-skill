@@ -8,12 +8,17 @@ signature on the raw request body before trusting it**, ack fast, and process id
 | Event | Fires when |
 | --- | --- |
 | `payment.succeeded` | a checkout/invoice payment settled |
-| `payment.failed` | a payment expired, closed, or errored |
+| `payment.failed` | a payment definitively expired or errored |
 | `charge.refunded` | a refund completed |
 | `payout.settled` / `payout.partial` / `payout.failed` | payout batch outcome |
 
 Every delivery has a unique top-level `id` — **key your processing on `event.id`** (deliveries are
 at-least-once; the same event can arrive twice).
+
+**Ordering gotcha — `payment.succeeded` is authoritative.** Treat a `payment.succeeded` as final and
+fulfil on it. A transient in-process expiry no longer emits `payment.failed`, so you won't get a spurious
+failure racing a success; only act on `payment.failed` as a terminal outcome (and if you somehow saw a
+success for the same order first, keep the order fulfilled).
 
 ## Verify + handle
 

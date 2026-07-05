@@ -1,6 +1,6 @@
 {
   "name": "absolutepay-skill",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Installable agent skill — teach your AI coding agent to integrate AbsolutePay (crypto payments) via the official SDKs or the signed REST API.",
   "type": "module",
   "bin": {
