@@ -1,9 +1,9 @@
 # AbsolutePay agent skill
 
 An installable **agent skill** that teaches your AI coding agent (Claude Code, Cursor, or any
-SKILL.md-aware agent) how to integrate **AbsolutePay** — crypto checkout, payouts, subscriptions,
-invoices, gift cards, off-ramp, and webhooks — using the official SDKs (Node / Python / Go) or the
-signed REST API.
+SKILL.md-aware agent) how to integrate **AbsolutePay** — crypto checkouts, invoices, payouts,
+subscriptions, deposits, gift cards, off-ramp, conversions, and webhooks — using the official SDKs
+(Node / Python / Go) or the signed REST API.
 
 Drop it into a project and your agent will scaffold the integration correctly and safely: server-side
 keys, request signing, webhook verification, idempotent payouts, decimal-string amounts.
