@@ -100,6 +100,8 @@ if err != nil { /* handle */ }
 4. **Amounts are decimal strings** (`"10.50"`), positive, ≤ 6 fraction digits — never floats.
 5. **Crypto is irreversible** — no card-style chargebacks; a refund is a new outbound transaction.
 6. **Webhooks + polling** — treat webhooks as the fast path; also poll order/payout status as a fallback.
+   At scale, centralise polling in one worker with a shared rate limiter + tiered backoff so thousands of
+   open orders stay under the 100 req/s read limit (`references/best-practices.md`).
 7. **Errors** — the body is `{ code, title, detail }`; the SDKs throw a typed error (`AbsolutePayError` /
    `*absolutepay.Error` with `.status`, `.code`, `.detail`, `.isAuth`, `.isRateLimited`). Handle auth (401),
    rate-limit (429), validation (400), and idempotency conflict (409) distinctly.
@@ -112,3 +114,5 @@ if err != nil { /* handle */ }
 - **Complete surface — every endpoint mapped to the Node/Python/Go SDK call: `references/api-reference.md`.**
 - Bundled quickstarts: `references/node.md`, `references/python.md`, `references/go.md`,
   `references/webhooks.md`, `references/rest-api.md`.
+- **Production best practices** (reliability, polling at scale, secrets, activation, money amounts):
+  `references/best-practices.md` · https://docs.absolutepay.io/best-practices
