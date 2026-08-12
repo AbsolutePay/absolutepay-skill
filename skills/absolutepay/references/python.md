@@ -65,6 +65,7 @@ ap.subscriptions.plans.create(
     merchant_plan_no="plan-1", name="Pro",
     amount={"amount": "9.99", "currency": "USDT"},
     interval="MONTH", interval_count=1, total_cycles=12,
+    trial_days=14,  # optional (0–365): free trial before billing starts
     idempotency_key=str(uuid.uuid4()),
 )
 plans = ap.subscriptions.plans.list()["items"]

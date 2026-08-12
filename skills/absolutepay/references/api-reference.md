@@ -225,11 +225,11 @@ Batch payouts. `create` → `PayoutBatch { merchantBatchNo, batchId, status, sub
 
 Plans are a **nested** sub-resource: `ap.subscriptions.plans.*` (Go `ap.Subscriptions.Plans.*`).
 
-**Create plan** — money POST → idempotency.
+**Create plan** — money POST → idempotency. Optional `trialDays` (`trial_days` / `TrialDays`, `0–365`, wire `trialDays`) gives a free trial: the customer authorizes but isn't charged for N days, then billing begins.
 `REST: POST /v1/subscription-plans`
-- Node `ap.subscriptions.plans.create({ merchantPlanNo: "plan-1", name: "Pro", amount: { amount: "9.99", currency: "USDT" }, interval: "MONTH", intervalCount: 1, totalCycles: 12 }, { idempotencyKey })`
-- Python `ap.subscriptions.plans.create(merchant_plan_no="plan-1", name="Pro", amount={"amount": "9.99", "currency": "USDT"}, interval="MONTH", interval_count=1, total_cycles=12, idempotency_key=key)`
-- Go `ap.Subscriptions.Plans.Create(ctx, absolutepay.PlanParams{MerchantPlanNo: "plan-1", Name: "Pro", Amount: absolutepay.Money{Amount: "9.99", Currency: "USDT"}, Interval: "MONTH", IntervalCount: 1, TotalCycles: 12}, absolutepay.WithIdempotencyKey(key))`
+- Node `ap.subscriptions.plans.create({ merchantPlanNo: "plan-1", name: "Pro", amount: { amount: "9.99", currency: "USDT" }, interval: "MONTH", intervalCount: 1, totalCycles: 12, trialDays: 14 }, { idempotencyKey })`
+- Python `ap.subscriptions.plans.create(merchant_plan_no="plan-1", name="Pro", amount={"amount": "9.99", "currency": "USDT"}, interval="MONTH", interval_count=1, total_cycles=12, trial_days=14, idempotency_key=key)`
+- Go `ap.Subscriptions.Plans.Create(ctx, absolutepay.PlanParams{MerchantPlanNo: "plan-1", Name: "Pro", Amount: absolutepay.Money{Amount: "9.99", Currency: "USDT"}, Interval: "MONTH", IntervalCount: 1, TotalCycles: 12, TrialDays: 14}, absolutepay.WithIdempotencyKey(key))`
 
 **List plans** — `REST: GET /v1/subscription-plans` → `{ items }`
 - Node `ap.subscriptions.plans.list()` · Python `ap.subscriptions.plans.list()` · Go `ap.Subscriptions.Plans.List(ctx)`
@@ -243,6 +243,10 @@ Plans are a **nested** sub-resource: `ap.subscriptions.plans.*` (Go `ap.Subscrip
 **List subscriptions** — `{ status?, q?, limit?, before?, order? }` → `{ items, nextCursor }`.
 `REST: GET /v1/subscriptions`
 - Node `ap.subscriptions.list({ status: "ACTIVE" })` · Python `ap.subscriptions.list(status="ACTIVE")` · Go `ap.Subscriptions.List(ctx, absolutepay.ListQuery{Status: "ACTIVE"})`
+
+**Subscription status** — `PENDING | TRIALING | ACTIVE | PAST_DUE | COMPLETED | CANCELLED | BLOCKED`. A plan with `trialDays > 0` reports `TRIALING` after authorization (until the trial ends and billing starts); otherwise it goes straight to `PENDING`.
+
+**Attribution** — each subscription carries `appId`, the id of the API key that created it (absent when created from the dashboard), so a workspace running multiple integrations can tell its subscriptions apart. Dashboard-issued API keys now include the `subscriptions:read` / `subscriptions:write` scopes, so a key can automate recurring billing.
 
 **List deductions** — billing-cycle history for a subscription.
 `REST: GET /v1/subscriptions/{merchantSubNo}/deductions` → `{ items }`

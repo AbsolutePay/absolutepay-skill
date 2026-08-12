@@ -63,7 +63,7 @@ const { items: addresses } = await ap.deposits.addresses();
 
 // Subscriptions — plans are NESTED under subscriptions.plans
 await ap.subscriptions.plans.create(
-  { merchantPlanNo: "plan-1", name: "Pro", amount: { amount: "9.99", currency: "USDT" }, interval: "MONTH", intervalCount: 1, totalCycles: 12 },
+  { merchantPlanNo: "plan-1", name: "Pro", amount: { amount: "9.99", currency: "USDT" }, interval: "MONTH", intervalCount: 1, totalCycles: 12, trialDays: 14 }, // trialDays optional (0–365): free trial before billing starts
   { idempotencyKey: randomUUID() },
 );
 const { items: plans } = await ap.subscriptions.plans.list();
