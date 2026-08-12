@@ -67,6 +67,7 @@ ap.Subscriptions.Plans.Create(ctx, absolutepay.PlanParams{
     MerchantPlanNo: "plan-1", Name: "Pro",
     Amount: absolutepay.Money{Amount: "9.99", Currency: "USDT"},
     Interval: "MONTH", IntervalCount: 1, TotalCycles: 12,
+    TrialDays: 14, // optional (0–365): free trial before billing starts
 }, absolutepay.WithIdempotencyKey(uuid.NewString()))
 plans, _ := ap.Subscriptions.Plans.List(ctx)
 
